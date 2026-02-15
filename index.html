@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#006B3F">
+  <title>KudiPal - Login</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Sign-In -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body {
+      padding: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      padding-top: calc(20px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .auth-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 32px 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .auth-logo {
+      font-size: 44px;
+      margin-bottom: 10px;
+    }
+
+    .auth-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 14px;
+      background: transparent;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+      font-size: 13px;
+      touch-action: manipulation;
+    }
+
+    .auth-tab:active {
+      transform: scale(0.98);
+    }
+
+    .auth-tab.active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    @media (max-width: 400px) {
+      .auth-card {
+        padding: 20px 16px;
+      }
+      .auth-logo {
+        font-size: 36px;
+      }
+      .auth-title {
+        font-size: 18px;
+      }
+    }
+
+    /* Google Sign-In Button */
+    .google-btn {
+      width: 100%;
+      padding: 14px 20px;
+      background: white;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #3c4043;
+      transition: all 0.2s ease;
+      margin-top: 12px;
+    }
+
+    .google-btn:hover {
+      background: #f8f9fa;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .google-btn:active {
+      transform: scale(0.98);
+    }
+
+    .google-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+      gap: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-color);
+    }
+
+    .divider span {
+      color: var(--text-muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Splash Overlay for returning users */
+    .splash-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .splash-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .splash-overlay .splash-logo {
+      margin-bottom: 12px;
+      animation: bounceIn 0.6s ease;
+      color: var(--primary-light, #00a05e);
+    }
+
+    .splash-overlay .splash-logo i {
+      width: 54px;
+      height: 54px;
+      stroke-width: 1.5;
+    }
+
+    .splash-overlay .splash-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 4px;
+    }
+
+    .splash-overlay .splash-subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 24px;
+    }
+
+    .splash-overlay .splash-loader {
+      display: flex;
+      gap: 6px;
+    }
+
+    .splash-overlay .splash-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .splash-overlay .splash-dot:nth-child(1) { animation-delay: 0s; }
+    .splash-overlay .splash-dot:nth-child(2) { animation-delay: 0.2s; }
+    .splash-overlay .splash-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.8); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Overlay - Hidden by default -->
+  <div class="splash-overlay hidden" id="splashOverlay">
+    <div class="splash-logo"><i data-lucide="landmark"></i></div>
+    <h1 class="splash-title">KudiPal</h1>
+    <p class="splash-subtitle">Welcome back!</p>
+    <div class="splash-loader">
+      <div class="splash-dot"></div>
+      <div class="splash-dot"></div>
+      <div class="splash-dot"></div>
+    </div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="ghana-flag"></div>
+      
+      <div class="auth-header">
+        <div class="auth-logo"><i data-lucide="landmark" style="width:44px;height:44px;color:var(--primary-light);"></i></div>
+        <h1 class="auth-title">KudiPal</h1>
+        <p class="auth-subtitle">Master your finances, one cedi at a time 🇬🇭</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)">
+        <!-- Google Sign-In Button -->
+        <button type="button" class="google-btn" onclick="signInWithGoogle()">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="divider">
+          <span>or sign in with email</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email or Phone</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            id="loginIdentifier" 
+            placeholder="kwame@example.com or 233244123456"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input 
+            type="password" 
+            class="form-input" 
+            id="loginPassword" 
+            placeholder="Enter your password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Login 🚀
+        </button>
+
+        <div class="divider">
+          <span>or</span>
+        </div>
+
+        <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="demoLogin()">
+          🎮 Try Demo Mode
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)">
+        <!-- Google Sign-Up Button -->
+        <button type="button" class="google-btn" onclick="signInWithGoogle()">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Sign up with Google
+        </button>
+
+        <div class="divider">
+          <span>or register with email</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            id="registerName" 
+            placeholder="Kwame Mensah"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input 
+            type="email" 
+            class="form-input" 
+            id="registerEmail" 
+            placeholder="kwame@example.com"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone (Ghana)</label>
+          <input 
+            type="tel" 
+            class="form-input" 
+            id="registerPhone" 
+            placeholder="233244123456"
+            pattern="233[0-9]{9}"
+            required
+          >
+          <small style="color: rgba(255,255,255,0.6);">Format: 233XXXXXXXXX</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input 
+            type="password" 
+            class="form-input" 
+            id="registerPassword" 
+            placeholder="Min. 8 characters"
+            minlength="8"
+            required
+          >
+          <small style="color: rgba(255,255,255,0.6);">Must include uppercase, lowercase, and number</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Create Account 🎉
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Helping Ghanaian youth build better financial habits 💪</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script>
+    // DEMO MODE - Show login page without redirects
+    console.log('Login page loaded successfully!');
+
+    // Google Sign-In Configuration
+    // Replace with your Google Client ID when deploying
+    const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+
+    // Initialize Google Sign-In
+    function initGoogleSignIn() {
+      if (typeof google !== 'undefined' && google.accounts) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCallback,
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+      }
+    }
+
+    // Handle Google Sign-In button click
+    function signInWithGoogle() {
+      if (typeof google !== 'undefined' && google.accounts) {
+        google.accounts.id.prompt((notification) => {
+          if (notification.isNotDisplayed()) {
+            // Fallback: If One Tap not shown, use popup
+            google.accounts.oauth2.initTokenClient({
+              client_id: GOOGLE_CLIENT_ID,
+              scope: 'email profile',
+              callback: (response) => {
+                if (response.access_token) {
+                  fetchGoogleUserInfo(response.access_token);
+                }
+              }
+            }).requestAccessToken();
+          }
+        });
+      } else {
+        // Fallback for demo mode - simulate Google login
+        console.log('Google SDK not loaded - using demo mode');
+        handleGoogleDemoLogin();
+      }
+    }
+
+    // Fetch user info from Google API
+    async function fetchGoogleUserInfo(accessToken) {
+      try {
+        const response = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        const userInfo = await response.json();
+        completeGoogleLogin(userInfo);
+      } catch (error) {
+        console.error('Error fetching Google user info:', error);
+        showToast('Failed to get Google account info', 'error');
+      }
+    }
+
+    // Handle callback from Google Sign-In
+    function handleGoogleCallback(response) {
+      if (response.credential) {
+        // Decode the JWT token to get user info
+        const userInfo = parseJwt(response.credential);
+        completeGoogleLogin(userInfo);
+      }
+    }
+
+    // Parse JWT token
+    function parseJwt(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(window.atob(base64));
+      } catch (e) {
+        return {};
+      }
+    }
+
+    // Complete the Google login process
+    function completeGoogleLogin(userInfo) {
+      console.log('Google login successful:', userInfo);
+      
+      // Store user data
+      const user = {
+        name: userInfo.name || userInfo.given_name || 'Google User',
+        email: userInfo.email,
+        picture: userInfo.picture,
+        provider: 'google',
+        googleId: userInfo.sub || userInfo.id
+      };
+      
+      localStorage.setItem('token', 'google-auth-' + Date.now());
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('onboardingComplete', 'true');
+      
+      // Show success message
+      showToast('Signed in with Google successfully!');
+      
+      // Redirect to dashboard
+      setTimeout(() => {
+        window.location.href = 'pages/dashboard.html';
+      }, 500);
+    }
+
+    // Demo mode Google login (when SDK not available)
+    function handleGoogleDemoLogin() {
+      const demoGoogleUser = {
+        name: 'Google User',
+        email: 'user@gmail.com',
+        picture: null,
+        provider: 'google'
+      };
+      
+      localStorage.setItem('token', 'google-demo-token');
+      localStorage.setItem('user', JSON.stringify(demoGoogleUser));
+      localStorage.setItem('onboardingComplete', 'true');
+      
+      showToast('Signed in with Google (Demo)');
+      
+      setTimeout(() => {
+        window.location.href = 'pages/dashboard.html';
+      }, 500);
+    }
+
+    // Show toast notification
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: ${type === 'success' ? 'var(--primary-color, #006B3F)' : '#dc3545'};
+        color: white;
+        padding: 12px 24px;
+        border-radius: 10px;
+        z-index: 10000;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      `;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Switch between login and register tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      
+      if (tab === 'login') {
+        document.querySelectorAll('.auth-tab')[0].classList.add('active');
+        document.getElementById('loginForm').classList.add('active');
+      } else {
+        document.querySelectorAll('.auth-tab')[1].classList.add('active');
+        document.getElementById('registerForm').classList.add('active');
+      }
+    }
+
+    // Demo login - use test account
+    async function demoLogin() {
+      console.log('Demo login clicked!');
+      try {
+        const result = await api.login({ 
+          identifier: 'demo@kudipal.com', 
+          password: 'Demo123!' 
+        });
+        if (result.success) {
+          showToast('Welcome to KudiPal demo!');
+          setTimeout(() => {
+            window.location.href = 'pages/dashboard.html';
+          }, 500);
+        }
+      } catch (error) {
+        // Fallback: create demo account if it doesn't exist
+        try {
+          await api.register({
+            name: 'Demo User',
+            email: 'demo@kudipal.com',
+            phone: '233501234567',
+            password: 'Demo123!'
+          });
+          showToast('Demo account created! Welcome!');
+          setTimeout(() => {
+            window.location.href = 'pages/dashboard.html';
+          }, 500);
+        } catch (regError) {
+          showToast('Demo login failed', 'error');
+        }
+      }
+    }
+
+    // Handle login form
+    async function handleLogin(event) {
+      event.preventDefault();
+      
+      const identifier = document.getElementById('loginIdentifier').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      if (!identifier || !password) {
+        showToast('Please fill in all fields', 'error');
+        return;
+      }
+      
+      try {
+        const result = await api.login({ identifier, password });
+        if (result.success) {
+          showToast('Login successful!');
+          setTimeout(() => {
+            window.location.href = 'pages/dashboard.html';
+          }, 500);
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showToast(error.message || 'Login failed', 'error');
+      }
+    }
+
+    // Handle registration form
+    async function handleRegister(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('registerName').value;
+      const email = document.getElementById('registerEmail').value;
+      const phone = document.getElementById('registerPhone').value;
+      const password = document.getElementById('registerPassword').value;
+      
+      if (!name || !email || !phone || !password) {
+        showToast('Please fill in all fields', 'error');
+        return;
+      }
+      
+      // Validate Ghana phone number
+      if (!phone.match(/^233[0-9]{9}$/)) {
+        showToast('Phone must be Ghana format: 233XXXXXXXXX', 'error');
+        return;
+      }
+      
+      try {
+        const result = await api.register({ name, email, phone, password });
+        if (result.success) {
+          showToast('Registration successful!');
+          setTimeout(() => {
+            window.location.href = 'pages/dashboard.html';
+          }, 500);
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        showToast(error.message || 'Registration failed', 'error');
+      }
+    }
+
+    // Hide splash overlay
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('DOM loaded - hiding splash');
+      // Initialize Lucide icons
+      lucide.createIcons();
+      
+      // Check if user is already logged in - redirect to dashboard
+      const token = localStorage.getItem('token');
+      if (token) {
+        // User is logged in, go to dashboard
+        window.location.href = 'pages/dashboard.html';
+        return;
+      }
+      
+      // Initialize Google Sign-In
+      setTimeout(initGoogleSignIn, 500);
+      
+      setTimeout(() => {
+        const splash = document.getElementById('splashOverlay');
+        if (splash) {
+          splash.classList.add('hidden');
+        }
+      }, 800);
+    });
+  </script>
+</body>
+</html>
